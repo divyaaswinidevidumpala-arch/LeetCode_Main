@@ -6,34 +6,32 @@ class Solution {
             pre[e[1]] |= 1 << e[0];
         }
 
-        int size = 1 << n;
-        int[] dp = new int[size];
+        int full = (1 << n) - 1;
+        int[] dp = new int[full + 1];
 
         java.util.Arrays.fill(dp, -1);
         dp[0] = 0;
 
-        for (int mask = 0; mask < size; mask++) {
-            if (dp[mask] == -1) {
-                continue;
-            }
+        for (int mask = 0; mask < full; mask++) {
+            if (dp[mask] < 0) continue;
 
             int pos = Integer.bitCount(mask) + 1;
+            int remaining = full ^ mask;
 
-            for (int i = 0; i < n; i++) {
-                if ((mask & (1 << i)) != 0 ||
-                    (mask & pre[i]) != pre[i]) {
-                    continue;
+            while (remaining != 0) {
+                int bit = remaining & -remaining;
+                remaining ^= bit;
+
+                int i = Integer.numberOfTrailingZeros(bit);
+
+                if ((mask & pre[i]) == pre[i]) {
+                    int next = mask | bit;
+                    dp[next] = Math.max(dp[next],
+                            dp[mask] + score[i] * pos);
                 }
-
-                int next = mask | (1 << i);
-
-                dp[next] = Math.max(
-                    dp[next],
-                    dp[mask] + pos * score[i]
-                );
             }
         }
 
-        return dp[size - 1];
+        return dp[full];
     }
 }
